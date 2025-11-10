@@ -1,0 +1,363 @@
+<header>
+  <h1>Carpool App Smoke Test</h1>
+</header>
+<main>
+  <section aria-labelledby="intro-title">
+    <h2 id="intro-title">Smoke Test Overview</h2>
+    <p>This page verifies that the UI renders correctly and the backend serves static assets properly. It is a lightweight, self-contained smoke test for the Carpool mobile application.</p>
+  </section>
+
+  <section aria-labelledby="status-title" id="status-section" role="region" tabindex="0" aria-live="polite" aria-atomic="true">
+    <h2 id="status-title">System Status</h2>
+    <ul id="status-list" aria-label="Backend and UI component status">
+      <li id="backend-status" aria-live="polite">Backend: <strong>Checking...</strong></li>
+      <li id="ui-status" aria-live="polite">UI Rendering: <strong>Checking...</strong></li>
+      <li id="assets-status" aria-live="polite">Static Assets: <strong>Checking...</strong></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="actions-title">
+    <h2 id="actions-title">Actions</h2>
+    <button id="btn-refresh" type="button" aria-describedby="refresh-desc">Refresh Status</button>
+    <p id="refresh-desc" class="sr-only">Click to re-check backend connectivity and UI rendering status.</p>
+  </section>
+
+  <section aria-labelledby="test-ui-title" id="test-ui-section" role="region" tabindex="0">
+    <h2 id="test-ui-title">UI Component Test</h2>
+    <form id="ride-search-form" aria-label="Ride search form">
+      <fieldset>
+        <legend>Search Available Rides</legend>
+        <label for="origin-input">Origin:</label>
+        <input type="text" id="origin-input" name="origin" placeholder="Enter origin" autocomplete="off" required aria-required="true" />
+        <label for="destination-input">Destination:</label>
+        <input type="text" id="destination-input" name="destination" placeholder="Enter destination" autocomplete="off" required aria-required="true" />
+        <label for="date-input">Date:</label>
+        <input type="date" id="date-input" name="date" required aria-required="true" />
+        <button type="submit" id="search-btn">Search</button>
+      </fieldset>
+    </form>
+    <div id="search-results" aria-live="polite" aria-atomic="true" tabindex="0" role="region" aria-label="Search results"></div>
+  </section>
+</main>
+<footer>
+  <p>© 2024 Carpool App Smoke Test</p>
+</footer>
+
+<style>
+  :root {
+    --color-primary: #2a7ae2;
+    --color-success: #28a745;
+    --color-error: #dc3545;
+    --color-warning: #ffc107;
+    --color-bg: #f9f9f9;
+    --color-text: #222;
+    --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+      Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-family);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header, footer {
+    background-color: var(--color-primary);
+    color: white;
+    padding: 1rem 1.5rem;
+    text-align: center;
+  }
+
+  header h1, footer p {
+    margin: 0;
+  }
+
+  main {
+    flex-grow: 1;
+    max-width: 600px;
+    margin: 1rem auto;
+    padding: 0 1rem;
+  }
+
+  section {
+    background: white;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.1);
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.25rem;
+  }
+
+  h2 {
+    margin-top: 0;
+    font-weight: 600;
+    color: var(--color-primary);
+  }
+
+  ul {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  li {
+    margin-bottom: 0.5rem;
+  }
+
+  strong {
+    font-weight: 700;
+  }
+
+  button {
+    background-color: var(--color-primary);
+    border: none;
+    color: white;
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s ease-in-out;
+  }
+
+  button:focus-visible {
+    outline: 3px solid var(--color-warning);
+    outline-offset: 2px;
+  }
+
+  button:hover:not(:disabled) {
+    background-color: #1a5fcc;
+  }
+
+  button:disabled {
+    background-color: #a0a0a0;
+    cursor: not-allowed;
+  }
+
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    align-items: flex-end;
+  }
+
+  fieldset {
+    border: none;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+  }
+
+  label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+
+  input[type="text"],
+  input[type="date"] {
+    width: 100%;
+    padding: 0.4rem 0.5rem;
+    font-size: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    transition: border-color 0.2s ease-in-out;
+  }
+
+  input[type="text"]:focus,
+  input[type="date"]:focus {
+    border-color: var(--color-primary);
+    outline: none;
+  }
+
+  #search-results {
+    margin-top: 1rem;
+    min-height: 3rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 0.75rem 1rem;
+    background-color: #fefefe;
+    font-style: italic;
+    color: #555;
+  }
+
+  .sr-only {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+</style>
+
+<script>
+  (() => {
+    const backendStatusEl = document.getElementById('backend-status');
+    const uiStatusEl = document.getElementById('ui-status');
+    const assetsStatusEl = document.getElementById('assets-status');
+    const refreshBtn = document.getElementById('btn-refresh');
+    const searchForm = document.getElementById('ride-search-form');
+    const searchResults = document.getElementById('search-results');
+
+    // Utility: Set status text and color
+    function setStatus(element, status, message) {
+      element.innerHTML = `${status}: <strong>${message}</strong>`;
+      element.style.color = {
+        'OK': 'var(--color-success)',
+        'FAIL': 'var(--color-error)',
+        'Checking...': 'var(--color-warning)'
+      }[status] || 'inherit';
+    }
+
+    // Simulate backend health check
+    async function checkBackend() {
+      try {
+        // Attempt to fetch a lightweight endpoint to verify backend availability
+        // Using a HEAD request to root or /health if available
+        const response = await fetch('/health', { method: 'HEAD', cache: 'no-store' });
+        if (response.ok) {
+          setStatus(backendStatusEl, 'OK', 'Backend reachable');
+          return true;
+        } else {
+          setStatus(backendStatusEl, 'FAIL', `Backend responded with status ${response.status}`);
+          return false;
+        }
+      } catch (error) {
+        setStatus(backendStatusEl, 'FAIL', 'Backend unreachable');
+        return false;
+      }
+    }
+
+    // Simulate UI rendering check
+    function checkUI() {
+      // Basic check: confirm main sections exist and are visible
+      const main = document.querySelector('main');
+      if (!main) {
+        setStatus(uiStatusEl, 'FAIL', 'Main content missing');
+        return false;
+      }
+      const visible = window.getComputedStyle(main).display !== 'none';
+      if (!visible) {
+        setStatus(uiStatusEl, 'FAIL', 'Main content hidden');
+        return false;
+      }
+      setStatus(uiStatusEl, 'OK', 'UI rendered');
+      return true;
+    }
+
+    // Simulate static assets check
+    async function checkAssets() {
+      // Since this page is self-contained, test loading a known static asset endpoint
+      // For demonstration, try to fetch favicon.ico or a known static file
+      try {
+        const response = await fetch('/favicon.ico', { method: 'HEAD', cache: 'no-store' });
+        if (response.ok) {
+          setStatus(assetsStatusEl, 'OK', 'Static assets served');
+          return true;
+        } else {
+          setStatus(assetsStatusEl, 'FAIL', `Static assets responded with status ${response.status}`);
+          return false;
+        }
+      } catch {
+        setStatus(assetsStatusEl, 'FAIL', 'Static assets unreachable');
+        return false;
+      }
+    }
+
+    // Run all checks and update statuses
+    async function runChecks() {
+      setStatus(backendStatusEl, 'Checking...', 'Checking...');
+      setStatus(uiStatusEl, 'Checking...', 'Checking...');
+      setStatus(assetsStatusEl, 'Checking...', 'Checking...');
+
+      const backendOk = await checkBackend();
+      const uiOk = checkUI();
+      const assetsOk = await checkAssets();
+
+      return backendOk && uiOk && assetsOk;
+    }
+
+    // Handle form submission for ride search simulation
+    searchForm.addEventListener('submit', event => {
+      event.preventDefault();
+      searchResults.textContent = '';
+      const origin = searchForm.origin.value.trim();
+      const destination = searchForm.destination.value.trim();
+      const date = searchForm.date.value;
+
+      if (!origin || !destination || !date) {
+        searchResults.textContent = 'Please fill in all fields to search.';
+        searchResults.style.color = 'var(--color-error)';
+        return;
+      }
+
+      // Simulate search delay and results
+      searchResults.style.color = 'inherit';
+      searchResults.textContent = 'Searching for rides...';
+
+      setTimeout(() => {
+        // Simulated search results
+        const results = [
+          {
+            driver: 'Alice',
+            seats: 3,
+            time: '08:00 AM',
+            smoking: false,
+            music: true,
+            pets: false
+          },
+          {
+            driver: 'Bob',
+            seats: 1,
+            time: '09:30 AM',
+            smoking: true,
+            music: false,
+            pets: true
+          }
+        ];
+
+        // Filter results by simple logic (for demo, no real filtering)
+        const filtered = results.filter(r => r.seats > 0);
+
+        if (filtered.length === 0) {
+          searchResults.textContent = 'No rides found for your criteria.';
+          searchResults.style.fontStyle = 'italic';
+          return;
+        }
+
+        // Build results list
+        const ul = document.createElement('ul');
+        ul.style.paddingLeft = '1.25rem';
+        filtered.forEach(r => {
+          const li = document.createElement('li');
+          li.textContent = `${r.driver} - ${r.time} - Seats: ${r.seats} - Smoking: ${r.smoking ? 'Yes' : 'No'} - Music: ${r.music ? 'Yes' : 'No'} - Pets: ${r.pets ? 'Yes' : 'No'}`;
+          ul.appendChild(li);
+        });
+
+        searchResults.textContent = '';
+        searchResults.appendChild(ul);
+      }, 1200);
+    });
+
+    // Wire refresh button to re-run checks
+    refreshBtn.addEventListener('click', () => {
+      runChecks();
+      searchResults.textContent = '';
+    });
+
+    // Initial run on page load
+    window.addEventListener('load', () => {
+      runChecks();
+    });
+  })();
+</script>
